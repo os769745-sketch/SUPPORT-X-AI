@@ -3,6 +3,8 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.auth import router as auth_router
+
 
 def _cors_origins() -> list[str]:
     configured_origins = os.getenv("SUPPORT_X_CORS_ORIGINS")
@@ -23,10 +25,12 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins(),
-    allow_credentials=True,
-    allow_methods=["GET"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Accept", "Authorization", "Content-Type"],
 )
+
+app.include_router(auth_router)
 
 
 @app.get("/api/v1/health", tags=["health"])

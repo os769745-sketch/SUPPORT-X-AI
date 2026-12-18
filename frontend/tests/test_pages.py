@@ -68,10 +68,24 @@ class CustomerPageTests(unittest.TestCase):
                 self.assertTrue(expected_links.issubset(parser.navigation_links))
         self.assertTrue((FRONTEND / "favicon.svg").is_file())
 
-    def test_forms_are_preview_only_and_chat_input_is_disabled(self) -> None:
+    def test_auth_forms_use_real_api_and_other_unimplemented_forms_stay_disabled(self) -> None:
+        auth_forms = {
+            "login.html": 'data-auth-form="login"',
+            "register.html": 'data-auth-form="register"',
+        }
+        for filename, form_attribute in auth_forms.items():
+            with self.subTest(page=filename):
+                content = (FRONTEND / filename).read_text(encoding="utf-8")
+                self.assertIn(form_attribute, content)
+                self.assertIn("data-auth-status", content)
+                self.assertNotIn("data-unavailable-form", content)
+
+        register = (FRONTEND / "register.html").read_text(encoding="utf-8")
+        self.assertIn('name="full_name"', register)
+        self.assertIn('minlength="8"', register)
+        self.assertIn("Argon2id", register)
+
         expected_messages = {
-            "login.html": "authentication isn't connected",
-            "register.html": "registration isn't connected",
             "chat.html": "not connected to a live ai service",
             "track-ticket.html": "ticket lookup is being connected",
         }

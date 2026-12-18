@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { checkApiHealth, getIntegrationMessage } from "../js/app.mjs";
+import {
+  checkApiHealth,
+  formatApiError,
+  requestApi,
+} from "../js/app.mjs";
 
 test("health check reports a successful API response", async () => {
   let requestedUrl;
@@ -49,9 +53,58 @@ test("health check reports network failures without claiming the API is ready", 
   assert.match(result.error.message, /fetch failed/);
 });
 
-test("unimplemented customer features explicitly say nothing was sent or saved", () => {
-  for (const feature of ["login", "registration", "AI chat", "ticket tracking"]) {
-    assert.match(getIntegrationMessage(feature), /not connected yet/);
-    assert.match(getIntegrationMessage(feature), /Nothing was sent or saved/);
-  }
+test("API error responses show useful validation details without HTML rendering", () => {
+  assert.equal(
+    formatApiError(
+      { detail: [{ loc: ["body", "email"], msg: "Invalid email address" }] },
+      "fallback",
+    ),
+    "email: Invalid email address",
+  );
+  assert.equal(
+    formatApiError({ detail: "An account already exists." }, "fallback"),
+    "An account already exists.",
+  );
+  assert.equal(formatApiError({}, "fallback"), "fallback");
+});
+
+test("authenticated API requests include bearer tokens and handle logout responses", async () => {
+  let captured;
+  const result = await requestApi(
+    async (url, options) => {
+      captured = { url, options };
+      return { ok: true, status: 204 };
+    },
+    "http://localhost:8000/",
+    "/api/v1/auth/logout",
+    {
+      method: "POST",
+      headers: { Authorization: "Bearer test-token" },
+    },
+  );
+
+  assert.equal(result, null);
+  assert.equal(captured.url, "http://localhost:8000/api/v1/auth/logout");
+  assert.equal(captured.options.headers.Authorization, "Bearer test-token");
+  assert.equal(captured.options.headers.Accept, "application/json");
+});
+
+test("API requests replace server errors with a safe customer message", async () => {
+  await assert.rejects(
+    requestApi(
+      async () => ({
+        ok: false,
+        status: 500,
+        json: async () => ({ detail: "database password leaked" }),
+      }),
+      "http://localhost:8000",
+      "/api/v1/auth/login",
+    ),
+    (error) => {
+      assert.equal(error.status, 500);
+      assert.match(error.message, /could not complete/);
+      assert.doesNotMatch(error.message, /database password/);
+      return true;
+    },
+  );
 });
