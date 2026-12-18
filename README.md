@@ -20,11 +20,12 @@ frontend/
   tests/                  Node.js and Python frontend tests
 backend/
   app/
-    api/                  Authentication and customer profile routes
+    api/                  Authentication, customer profile, and chat routes
     core/                 Runtime configuration
     db/                   SQLAlchemy base and sessions
-    models/               Users, customer profiles, token revocations
+    models/               Users, profiles, token revocations, conversations
     schemas/              Validated API request/response types
+    services/             Gemini client and knowledge retrieval seam
     security/             Argon2 password hashing and JWT handling
     main.py               FastAPI app and CORS configuration
   migrations/             Alembic environment and versioned schema
@@ -44,6 +45,7 @@ source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
 cp .env.example .env
 # Set DATABASE_URL and JWT_SECRET_KEY in .env before proceeding.
+# Set GEMINI_API_KEY before using chat; GEMINI_MODEL defaults to gemini-2.5-flash.
 alembic -c backend/alembic.ini upgrade head
 uvicorn backend.app.main:app --env-file .env --reload
 ```
@@ -76,6 +78,24 @@ profile requests, and calls the logout endpoint to revoke it. Configure HTTPS
 and an appropriate Content Security Policy when deploying; browser storage is
 accessible to same-origin JavaScript.
 
+### Gemini chat configuration
+
+Set `GEMINI_API_KEY` on the backend only. `GEMINI_MODEL` defaults to
+`gemini-2.5-flash`; `GEMINI_TIMEOUT_SECONDS` defaults to 20. The customer chat
+calls authenticated `POST /api/v1/chat`, with a customer-owned conversation
+history loaded from PostgreSQL. `GET /api/v1/chat/{conversation_id}` only
+returns conversations belonging to the authenticated customer. The most
+recent 10 messages are used as model context.
+
+Conversation messages are stored in the database to support context and
+history; they are not written to application logs. Apply database encryption,
+access controls, retention limits, and backups appropriate to your privacy
+requirements. The rate limiter is process-local (10 messages per minute per
+customer); production deployments with multiple workers should use a shared
+rate-limit store such as Redis. A knowledge-retrieval service seam exists, but
+there is no knowledge base or RAG source configured yet. Gemini is instructed
+not to guess company-specific information without approved context.
+
 ## Run tests
 
 With the virtual environment active:
@@ -87,8 +107,8 @@ node --test frontend/tests/app.test.mjs
 ```
 
 Backend API tests use an isolated in-memory SQLite database and do not require
-PostgreSQL credentials. The frontend JavaScript tests use Node's built-in test
-runner.
+PostgreSQL credentials or a live Gemini API key. Gemini calls are mocked in
+automated tests. The frontend JavaScript tests use Node's built-in test runner.
 
 ## Current functionality and limitations
 
@@ -98,12 +118,21 @@ runner.
 - `POST /api/v1/auth/login` issues a signed access token.
 - `POST /api/v1/auth/logout` revokes the presented access token.
 - `GET /api/v1/customers/me` returns only the authenticated customer's profile.
+- `POST /api/v1/chat` sends an authenticated customer message to Gemini,
+  maintains a customer-owned database conversation, and returns a real model
+  response or a clear service error (never a fallback answer).
+- `GET /api/v1/chat/{conversation_id}` loads only the signed-in customer's
+  conversation history.
 - Login, registration, and profile access use the configured PostgreSQL
   database. The health endpoint remains independent of database availability.
-- Help articles, AI chat, and ticket lookup are not implemented. Chat does not
-  generate sample replies, and help/ticket pages do not display fabricated
-  content.
-- Gemini integration is not part of this milestone.
+- Help articles and ticket lookup are not implemented. Help/ticket pages do
+  not display fabricated content.
+- A real Gemini API key, enabled Gemini API access, PostgreSQL service, and
+  migrations are required to use chat outside mocked tests. Live Gemini
+  connectivity was not verified in this environment.
+- Chat history is persisted as plaintext message content in PostgreSQL (not
+  logs); database encryption and retention policies are deployment concerns.
+- Per-process rate limiting does not coordinate across multiple API workers.
 
 Next, implement the knowledge-base, ticket, and AI services before enabling
 the customer actions that depend on them.

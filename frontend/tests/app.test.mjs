@@ -108,3 +108,25 @@ test("API requests replace server errors with a safe customer message", async ()
     },
   );
 });
+
+test("API requests preserve retry delay headers without exposing backend stack details", async () => {
+  await assert.rejects(
+    requestApi(
+      async () => ({
+        ok: false,
+        status: 503,
+        headers: { get: (name) => (name === "Retry-After" ? "5" : null) },
+        json: async () => ({ detail: "Gemini could not complete the request." }),
+      }),
+      "http://localhost:8000",
+      "/api/v1/chat",
+    ),
+    (error) => {
+      assert.equal(error.status, 503);
+      assert.equal(error.retryAfter, 5);
+      assert.match(error.message, /could not complete/);
+      assert.doesNotMatch(error.message, /Gemini/);
+      return true;
+    },
+  );
+});

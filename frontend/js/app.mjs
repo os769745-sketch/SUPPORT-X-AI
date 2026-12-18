@@ -52,6 +52,8 @@ export async function requestApi(fetcher, baseUrl, path, options = {}) {
         : formatApiError(payload, "The request could not be completed."),
     );
     error.status = response.status;
+    const retryAfter = response.headers?.get?.("Retry-After");
+    error.retryAfter = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : null;
     throw error;
   }
   return payload;
@@ -329,12 +331,213 @@ function initializeRegistration() {
   });
 }
 
+function initializeChat() {
+  const form = document.querySelector("[data-chat-form]");
+  if (!form) return;
+
+  const messageInput = form.elements.namedItem("message");
+  const sendButton = form.querySelector('button[type="submit"]');
+  const statusText = document.querySelector("[data-chat-status]");
+  const statusDot = document.querySelector("[data-chat-status-dot]");
+  const errorStatus = document.querySelector("[data-chat-error]");
+  const emptyState = document.querySelector("[data-chat-empty]");
+  const emptyDescription = document.querySelector("[data-chat-empty-description]");
+  const loginLink = document.querySelector("[data-chat-login]");
+  const messageList = document.querySelector("[data-chat-messages]");
+  let retryButton;
+  let retryCount = 0;
+
+  const setChatEnabled = (enabled) => {
+    messageInput.disabled = !enabled;
+    sendButton.disabled = !enabled;
+    messageInput.placeholder = enabled
+      ? "Write your message…"
+      : "Sign in to send a message";
+    if (loginLink) loginLink.hidden = enabled;
+    if (statusText) statusText.textContent = enabled ? "Customer session active" : "Sign in required";
+    if (statusDot) statusDot.dataset.state = enabled ? "ready" : "offline";
+  };
+
+  const appendMessage = (role, content) => {
+    const item = document.createElement("li");
+    item.className = "chat-message";
+    item.dataset.role = role;
+    item.textContent = content;
+    messageList.append(item);
+  };
+
+  const removeRetryButton = () => {
+    if (retryButton?.retryTimer) window.clearInterval(retryButton.retryTimer);
+    retryButton?.remove();
+    retryButton = undefined;
+  };
+
+  const showError = (error, canRetry) => {
+    updateStatus(errorStatus, "error", error.message);
+    if (!canRetry) return;
+    removeRetryButton();
+    retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className = "chat-retry";
+    let remaining = error.retryAfter ?? 0;
+    retryButton.disabled = remaining > 0;
+    retryButton.textContent = remaining ? `Retry in ${remaining}s` : "Retry once";
+    if (remaining > 0) {
+      retryButton.retryTimer = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          window.clearInterval(retryButton.retryTimer);
+          delete retryButton.retryTimer;
+          retryButton.disabled = false;
+          retryButton.textContent = "Retry once";
+          return;
+        }
+        retryButton.textContent = `Retry in ${remaining}s`;
+      }, 1000);
+    }
+    retryButton.addEventListener("click", () => submitMessage(true), { once: true });
+    errorStatus.append(" ");
+    errorStatus.append(retryButton);
+  };
+
+  const loadExistingConversation = async (token) => {
+    const conversationId = window.sessionStorage.getItem("support-x-chat-conversation");
+    if (!conversationId) return;
+    try {
+      const history = await requestApi(
+        window.fetch.bind(window),
+        apiBaseUrl(),
+        `/api/v1/chat/${encodeURIComponent(conversationId)}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!Array.isArray(history.messages)) {
+        throw new Error("Conversation history has an invalid response.");
+      }
+      for (const item of history.messages) {
+        if (item.role === "user" || item.role === "model") {
+          appendMessage(item.role, item.content);
+        }
+      }
+      if (history.messages.length) {
+        emptyState.hidden = true;
+        messageList.hidden = false;
+        messageList.scrollTop = messageList.scrollHeight;
+      }
+    } catch (error) {
+      if (error.status === 401) {
+        window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        window.sessionStorage.removeItem("support-x-chat-conversation");
+        setChatEnabled(false);
+        updateStatus(errorStatus, "error", "Your session expired. Please log in again.");
+      } else if (error.status === 404) {
+        window.sessionStorage.removeItem("support-x-chat-conversation");
+      } else {
+        showError(error, false);
+      }
+    }
+  };
+
+  const token = window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  if (!token) {
+    setChatEnabled(false);
+    return;
+  }
+
+  setChatEnabled(true);
+  if (emptyDescription) {
+    emptyDescription.textContent =
+      "Messages are saved to your customer account so the assistant can follow conversation context.";
+  }
+  void loadExistingConversation(token);
+
+  async function submitMessage(isRetry = false) {
+    const message = messageInput.value.trim();
+    if (!message || !form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    removeRetryButton();
+    errorStatus.textContent = "";
+    updateStatus(errorStatus, "loading", isRetry ? "Retrying your message…" : "Getting a support response…");
+    messageInput.disabled = true;
+    sendButton.disabled = true;
+    sendButton.setAttribute("aria-busy", "true");
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+
+    try {
+      const response = await requestApi(
+        window.fetch.bind(window),
+        apiBaseUrl(),
+        "/api/v1/chat",
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            message,
+            conversation_id:
+              window.sessionStorage.getItem("support-x-chat-conversation") || null,
+          }),
+          signal: AbortSignal.timeout(25_000),
+        },
+      );
+      if (!response?.reply || !response?.conversation_id) {
+        throw new Error("The support service returned an invalid response.");
+      }
+
+      window.sessionStorage.setItem("support-x-chat-conversation", response.conversation_id);
+      if (emptyState) emptyState.hidden = true;
+      messageList.hidden = false;
+      appendMessage("user", message);
+      appendMessage("model", response.reply);
+      messageList.scrollTop = messageList.scrollHeight;
+      messageInput.value = "";
+      retryCount = 0;
+      updateStatus(errorStatus, "success", "Response received.");
+    } catch (error) {
+      const isUnauthorized = error.status === 401;
+      if (isUnauthorized) {
+        window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        window.sessionStorage.removeItem("support-x-chat-conversation");
+        setChatEnabled(false);
+      }
+      const isRetryable =
+        !isUnauthorized &&
+        retryCount === 0 &&
+        (error.status === 503 || error.status === 504) &&
+        error.retryAfter !== null;
+      if (isRetryable) retryCount = 1;
+      showError(error, isRetryable);
+    } finally {
+      if (window.sessionStorage.getItem(TOKEN_STORAGE_KEY)) {
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+      }
+      sendButton.removeAttribute("aria-busy");
+      if (isRetry) retryCount = 1;
+      if (!errorStatus.textContent || errorStatus.dataset.state === "success") {
+        removeRetryButton();
+      }
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    retryCount = 0;
+    void submitMessage();
+  });
+}
+
 function initializePage() {
   initializeNavigation();
   initializeApiStatus();
   initializePreviewForms();
   initializeAccountSession();
   initializeRegistration();
+  initializeChat();
   document.querySelectorAll("[data-current-year]").forEach((element) => {
     element.textContent = String(new Date().getFullYear());
   });

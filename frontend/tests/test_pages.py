@@ -86,7 +86,6 @@ class CustomerPageTests(unittest.TestCase):
         self.assertIn("Argon2id", register)
 
         expected_messages = {
-            "chat.html": "not connected to a live ai service",
             "track-ticket.html": "ticket lookup is being connected",
         }
         for filename, expected_message in expected_messages.items():
@@ -95,17 +94,24 @@ class CustomerPageTests(unittest.TestCase):
                 self.assertIn("data-unavailable-form", content)
                 self.assertIn(expected_message, content.lower())
 
-        chat = (FRONTEND / "chat.html").read_text(encoding="utf-8")
-        self.assertIn('textarea id="chat-message"', chat)
-        self.assertIn("textarea id=\"chat-message\" name=\"message\" rows=\"2\" placeholder=\"AI chat is not connected\" disabled", chat)
-
     def test_unavailable_features_do_not_claim_fake_records_or_ai_replies(self) -> None:
         chat = (FRONTEND / "chat.html").read_text(encoding="utf-8").lower()
         ticket = (FRONTEND / "track-ticket.html").read_text(encoding="utf-8").lower()
         help_page = (FRONTEND / "help.html").read_text(encoding="utf-8").lower()
-        self.assertIn("no ai response will be generated", chat)
+        self.assertIn("company-specific information is not available", chat)
+        self.assertIn("configured gemini api key", chat)
         self.assertIn("won’t show sample ticket details", ticket)
         self.assertIn("no placeholder answers or made-up articles", help_page)
+
+    def test_chat_page_is_authenticated_and_uses_live_chat_form(self) -> None:
+        chat = (FRONTEND / "chat.html").read_text(encoding="utf-8")
+        self.assertIn('data-chat-form', chat)
+        self.assertIn('data-chat-messages', chat)
+        self.assertIn('data-chat-login', chat)
+        self.assertIn('data-chat-error', chat)
+        self.assertNotIn('data-unavailable-form="AI chat"', chat)
+        self.assertNotIn('textarea id="chat-message" name="message" rows="2" placeholder="AI chat is not connected" disabled', chat)
+        self.assertIn("authenticated account", chat.lower())
 
 
 if __name__ == "__main__":
