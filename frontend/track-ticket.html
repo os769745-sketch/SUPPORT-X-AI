@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check the status of an existing SUPPORT-X AI ticket.">
+    <meta name="support-x-api-base-url" content="http://localhost:8000">
+    <title>Track a ticket | SUPPORT-X AI</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.mjs"></script>
+  </head>
+  <body data-page="ticket">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="SUPPORT-X AI home"><span class="brand-symbol">S</span><span>support<span class="brand-accent">x</span></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Toggle navigation</span><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main navigation"><a href="help.html">Help Center</a><a href="chat.html">AI Chat</a><a href="track-ticket.html" aria-current="page">Track a ticket</a><a class="nav-login" href="login.html">Log in</a><a class="button button-small button-primary" href="register.html">Create account</a></nav>
+    </header>
+    <main class="page-width content-page">
+      <section class="page-intro"><p class="eyebrow">YOUR SUPPORT REQUEST</p><h1>Keep things<br><span>moving forward.</span></h1><p>Ticket lookup is being connected. We won’t show sample ticket details as if they were yours.</p></section>
+      <section class="ticket-panel">
+        <span class="ticket-icon">◎</span><p class="eyebrow">TICKET STATUS</p><h2>Looking for an update?</h2><p>Ticket tracking will be available when support requests are connected to the service.</p>
+        <form data-unavailable-form="ticket tracking" novalidate><label for="ticket-number">Ticket number</label><input id="ticket-number" name="ticket" type="text" placeholder="e.g. SX-12345" autocomplete="off" required><button class="button button-primary button-full" type="submit">Check ticket status <span aria-hidden="true">→</span></button><p class="form-status" data-form-status role="status" aria-live="polite"></p></form>
+        <p class="ticket-privacy">Ticket numbers entered here are not sent or stored.</p>
+      </section>
+      <p class="integration-note"><span class="note-icon">i</span> Ticket tracking requires a ticket API and authorization checks. Neither is available yet.</p>
+    </main>
+    <footer class="site-footer page-width"><a class="brand footer-brand" href="index.html"><span class="brand-symbol">S</span><span>support<span class="brand-accent">x</span></span></a><span>Customer support, with clarity at every step.</span><span>© <span data-current-year></span> SUPPORT-X AI</span></footer>
+  </body>
+</html>

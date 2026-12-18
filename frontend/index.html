@@ -3,103 +3,53 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta
-      name="description"
-      content="A calmer, smarter way to get customer support."
-    >
-    <title>SUPPORT-X AI | Customer support, made simple</title>
-    <link rel="stylesheet" href="/css/styles.css">
-    <script src="/js/app.js" defer></script>
+    <meta name="description" content="Customer support, with clarity at every step.">
+    <meta name="support-x-api-base-url" content="http://localhost:8000">
+    <title>SUPPORT-X AI | Support that moves with you</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.mjs"></script>
   </head>
-  <body>
+  <body data-page="home">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="SUPPORT-X AI home">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span>support<span class="brand-accent">x</span></span>
-      </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#help">Help center</a>
-        <a class="nav-cta" href="#help">Explore support</a>
+      <a class="brand" href="index.html" aria-label="SUPPORT-X AI home"><span class="brand-symbol">S</span><span>support<span class="brand-accent">x</span></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Toggle navigation</span><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main navigation">
+        <a href="help.html">Help Center</a><a href="chat.html">AI Chat</a><a href="track-ticket.html">Track a ticket</a>
+        <a class="nav-login" href="login.html">Log in</a><a class="button button-small button-primary" href="register.html">Create account</a>
       </nav>
     </header>
-
     <main>
-      <section class="hero">
+      <section class="home-hero page-width">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> Support that moves with you</p>
-          <h1>Real help.<br><span>Right when you need it.</span></h1>
-          <p class="hero-description">
-            Get clear answers and friendly support, all in one place. Our team
-            is here to help you move forward.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#help">
-              Explore support options <span aria-hidden="true">→</span>
-            </a>
-            <a class="button button-secondary" href="#help">Explore help center</a>
-          </div>
-          <div class="trust-note">
-            <span class="avatar-stack" aria-hidden="true"><i>M</i><i>A</i><i>J</i></span>
-            <span>Thoughtful support, built around you</span>
-          </div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> CUSTOMER CARE, MADE CLEAR</p>
+          <h1>Support that<br><span>moves you forward.</span></h1>
+          <p class="hero-description">A thoughtful place to find help, talk through a question, and keep track of what matters.</p>
+          <div class="button-row"><a class="button button-primary" href="help.html">Explore the Help Center <span aria-hidden="true">→</span></a><a class="button button-quiet" href="chat.html">Start a conversation</a></div>
+          <div class="trust-line"><span class="trust-icon" aria-hidden="true">✦</span> Clear answers. A human when you need one.</div>
         </div>
-
-        <div class="support-card" aria-label="Support service status">
-          <div class="card-topline">
-            <div class="card-icon" aria-hidden="true">✳</div>
-            <span class="online-label"><span class="status-dot"></span> Here to help</span>
-          </div>
-          <p class="card-kicker">YOUR SUPPORT SPACE</p>
-          <h2>Let's get things sorted.</h2>
-          <p class="card-description">
-            Find an answer, or let us know what you need. We’ll take it from here.
-          </p>
-          <div class="support-options" id="help">
-            <div class="support-option" aria-label="Help center, coming soon">
-              <span class="option-icon" aria-hidden="true">⌕</span>
-              <span><strong>Help center</strong><small>Knowledge base coming soon</small></span>
-              <span class="option-arrow" aria-hidden="true">·</span>
-            </div>
-            <div class="support-option" aria-label="Support requests, coming soon">
-              <span class="option-icon option-icon-lilac" aria-hidden="true">✉</span>
-              <span><strong>Raise a request</strong><small>Ticket submission coming soon</small></span>
-              <span class="option-arrow" aria-hidden="true">·</span>
-            </div>
-          </div>
-          <div class="api-status" role="status" aria-live="polite">
-            <span class="status-dot status-dot-muted" id="api-status-dot"></span>
-            <span id="api-status-text">Connecting to support services…</span>
-          </div>
+        <div class="hero-visual" aria-label="Support options">
+          <div class="visual-glow"></div>
+          <div class="visual-top"><span class="visual-orbit">S</span><span class="availability"><i></i> SUPPORT, YOUR WAY</span></div>
+          <p class="visual-overline">ONE PLACE TO START</p>
+          <h2>How can we<br>help today?</h2>
+          <p class="visual-description">Choose a path and we'll help you find your next step.</p>
+          <a class="support-link" href="help.html"><span class="link-icon">⌕</span><span><b>Browse help articles</b><small>Explore the knowledge base</small></span><span class="link-arrow">↗</span></a>
+          <a class="support-link" href="track-ticket.html"><span class="link-icon link-icon-blue">◎</span><span><b>Track a request</b><small>Check an existing support ticket</small></span><span class="link-arrow">↗</span></a>
+          <div class="visual-foot"><span class="mini-spark">✳</span> Support services <span id="api-status-text" role="status" aria-live="polite">Checking connection…</span></div>
         </div>
+        <div class="hero-decoration decoration-one"></div><div class="hero-decoration decoration-two"></div>
       </section>
-
-      <section class="benefits" id="how-it-works" aria-label="Support benefits">
-        <article>
-          <span class="benefit-number">01</span>
-          <h3>Start anywhere</h3>
-          <p>Explore helpful resources or reach out to a real person.</p>
-        </article>
-        <article>
-          <span class="benefit-number">02</span>
-          <h3>Get a clear answer</h3>
-          <p>We’ll help you understand what to do next, without the runaround.</p>
-        </article>
-        <article>
-          <span class="benefit-number">03</span>
-          <h3>Move forward</h3>
-          <p>Keep your support experience simple, personal, and on track.</p>
-        </article>
+      <section class="home-next page-width">
+        <div class="section-heading"><p class="eyebrow">A BETTER WAY TO GET HELP</p><h2>Start with what you need.</h2><p>Easy ways to find your way around support.</p></div>
+        <div class="feature-grid">
+          <a class="feature-card" href="help.html"><span class="feature-icon">⌕</span><span class="feature-meta">01 / SELF-SERVICE</span><h3>Find an answer</h3><p>Browse help resources in one clear, organized place.</p><span class="card-arrow">Explore help <b>→</b></span></a>
+          <a class="feature-card" href="chat.html"><span class="feature-icon icon-blue">✳</span><span class="feature-meta">02 / CONVERSATION</span><h3>Start a conversation</h3><p>Get ready to chat with the support assistant when available.</p><span class="card-arrow">Open AI chat <b>→</b></span></a>
+          <a class="feature-card" href="track-ticket.html"><span class="feature-icon icon-violet">◎</span><span class="feature-meta">03 / YOUR REQUESTS</span><h3>Follow up on a ticket</h3><p>Keep an eye on a support request with its ticket number.</p><span class="card-arrow">Track a ticket <b>→</b></span></a>
+        </div>
+        <p class="integration-note"><span class="note-icon">i</span> Some support tools are still being connected. Their status is shown clearly before you submit any personal information.</p>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <a class="brand footer-brand" href="/">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span>support<span class="brand-accent">x</span></span>
-      </a>
-      <p>Human support, with a little more thought behind it.</p>
-      <span>© <span id="current-year"></span> SUPPORT-X AI</span>
-    </footer>
+    <footer class="site-footer page-width"><a class="brand footer-brand" href="index.html"><span class="brand-symbol">S</span><span>support<span class="brand-accent">x</span></span></a><span>Customer support, with clarity at every step.</span><span>© <span data-current-year></span> SUPPORT-X AI</span></footer>
   </body>
 </html>

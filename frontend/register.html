@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create your SUPPORT-X AI customer account.">
+    <meta name="support-x-api-base-url" content="http://localhost:8000">
+    <title>Create account | SUPPORT-X AI</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/app.mjs"></script>
+  </head>
+  <body data-page="register">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="SUPPORT-X AI home"><span class="brand-symbol">S</span><span>support<span class="brand-accent">x</span></span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span class="sr-only">Toggle navigation</span><span></span><span></span><span></span></button>
+      <nav class="site-nav" id="primary-nav" aria-label="Main navigation"><a href="help.html">Help Center</a><a href="chat.html">AI Chat</a><a href="track-ticket.html">Track a ticket</a><a class="nav-login" href="login.html">Log in</a><a class="button button-small button-primary" aria-current="page" href="register.html">Create account</a></nav>
+    </header>
+    <main class="auth-layout page-width">
+      <section class="auth-aside"><p class="eyebrow">A BETTER SUPPORT EXPERIENCE</p><h1>Support starts<br><span>with you.</span></h1><p>Create an account to prepare for a more personal support experience.</p><div class="aside-promise"><span>✦</span> Registration will be available when account services are ready.</div></section>
+      <section class="form-panel">
+        <div class="panel-heading"><span class="panel-icon">＋</span><p class="eyebrow">GET STARTED</p><h2>Create your account</h2><p>Just a few details to get started.</p></div>
+        <div class="integration-alert" role="note"><b>Registration isn't connected yet.</b> This preview does not send or store personal information.</div>
+        <form data-unavailable-form="registration" novalidate>
+          <label for="register-name">Full name</label><input id="register-name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+          <label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" required>
+          <button class="button button-primary button-full" type="submit">Create account <span aria-hidden="true">→</span></button>
+          <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+        </form>
+        <p class="form-footnote">Already have an account? <a href="login.html">Log in</a></p>
+      </section>
+    </main>
+    <footer class="site-footer page-width"><a class="brand footer-brand" href="index.html"><span class="brand-symbol">S</span><span>support<span class="brand-accent">x</span></span></a><span>© <span data-current-year></span> SUPPORT-X AI</span></footer>
+  </body>
+</html>

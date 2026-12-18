@@ -1,31 +1,33 @@
 # SUPPORT-X AI
 
-An AI-powered customer support platform. The repository is being built as a
-GitHub-first project, with a light customer portal and dark agent/admin
-workspaces.
+A customer support platform foundation with a responsive, dark navy and blue
+customer website and a FastAPI backend. The frontend and backend are separate
+applications; browser requests use the API, while provider credentials belong
+on the server.
 
-## Architecture
+## Project structure
 
 ```text
-frontend/       Static customer, agent, and admin experiences
-backend/        FastAPI application and API tests
-database/       Database migrations (planned)
-docs/           Product and architecture notes
+frontend/
+  index.html              Customer home
+  login.html              Login preview
+  register.html           Registration preview
+  help.html               Help Center
+  chat.html               AI Chat availability
+  track-ticket.html       Ticket tracking preview
+  css/styles.css          Shared responsive design system
+  js/app.mjs              Shared navigation, API status, and form behavior
+  tests/                  Node.js and Python frontend tests
+backend/
+  app/main.py             FastAPI health endpoint and local CORS configuration
+  tests/                  Backend tests
+  requirements.txt        Python dependencies
+.env.example              Local API CORS configuration example
 ```
-
-The frontend and backend are separate applications. The browser calls the API;
-provider credentials and business integrations will remain on the server.
-
-## Current milestone
-
-The initial foundation includes a responsive customer landing page, a FastAPI
-health endpoint, and a browser-to-API connection check. Authentication,
-database persistence, AI responses, tickets, and staff dashboards are not
-implemented yet.
 
 ## Run locally
 
-Use Python 3.11 or newer.
+Use Python 3.11 or newer and Node.js 18 or newer. From the repository root:
 
 ```bash
 python -m venv .venv
@@ -35,37 +37,44 @@ cp .env.example .env
 uvicorn app.main:app --app-dir backend --env-file .env --reload
 ```
 
-In a second terminal, serve the frontend:
+In another terminal, serve the static frontend:
 
 ```bash
 python -m http.server 5173 --directory frontend
 ```
 
-Open <http://localhost:5173>. The API runs at <http://localhost:8000>, and its
-interactive API documentation is at <http://localhost:8000/docs>.
-
-The API allows local development origins by default. Set
-`SUPPORT_X_CORS_ORIGINS` to a comma-separated list of explicit origins when
-running in another environment; do not use `*` in production.
+Open <http://localhost:5173>. The frontend checks the API at
+<http://localhost:8000/api/v1/health>; the interactive API documentation is at
+<http://localhost:8000/docs>. Each page's `support-x-api-base-url` meta tag
+sets the API base URL for that environment. Keep the API's
+`SUPPORT_X_CORS_ORIGINS` setting limited to explicit trusted origins in
+production; do not use `*`.
 
 ## Run tests
 
+With the virtual environment active:
+
 ```bash
 python -m unittest discover -s backend/tests -v
+python -m unittest discover -s frontend/tests -p 'test_*.py' -v
+node --test frontend/tests/app.test.mjs
 ```
 
-## Planned milestones
+The Python tests use only the standard library apart from the existing backend
+dependencies; the frontend JavaScript tests use Node's built-in test runner.
 
-1. Project foundation and API connectivity
-2. Customer registration and authentication
-3. PostgreSQL models and migrations
-4. Support conversations and ticket workflow
-5. Knowledge base and grounded AI responses
-6. Live chat and agent workspace
-7. Admin controls, permissions, and analytics
-8. Security review, production configuration, and deployment
+## Current functionality and limitations
 
-AI answers must be grounded in approved company knowledge. When relevant
-information is unavailable, the system should avoid guessing and offer human
-support. External order status must only be shown after a verified business
-integration is implemented.
+- The Home, Login, Registration, Help Center, AI Chat, and Ticket Tracking
+  pages share responsive navigation, styling, and status behavior.
+- The only implemented backend API is `GET /api/v1/health`. Pages report
+  whether that API is reachable.
+- Login, registration, knowledge articles, AI chat, and ticket lookup are
+  clearly marked as not connected. Forms do not send or store customer data;
+  chat does not generate sample replies, and ticket/help pages do not show
+  fabricated records or company guidance.
+- Gemini, database persistence, account authentication, ticket APIs, and
+  customer support content are not part of this milestone.
+
+Next, implement and secure the corresponding backend services before enabling
+the customer actions that depend on them.
